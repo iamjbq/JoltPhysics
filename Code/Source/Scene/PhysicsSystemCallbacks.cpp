@@ -200,13 +200,13 @@ namespace JoltPhysics
 
     void JoltBodyActivationListener::OnBodyActivated([[maybe_unused]] const JPH::BodyID& inBodyID, [[maybe_unused]] JPH::uint64 inBodyUserData)
     {
-        auto* bodyData = reinterpret_cast<JoltPhysics::BodyData*>(inBodyUserData);
-        AZ_Printf("JoltBodyActivationListener", "Body %s was activated", bodyData->GetEntityId().ToString().c_str())
+        // auto* bodyData = reinterpret_cast<JoltPhysics::BodyData*>(inBodyUserData);
+        // AZ_Printf("JoltBodyActivationListener", "Body %s was activated", bodyData->GetEntityId().ToString().c_str())
     }
 
     void JoltBodyActivationListener::OnBodyDeactivated([[maybe_unused]] const JPH::BodyID& inBodyID, [[maybe_unused]] JPH::uint64 inBodyUserData)
     {
-        auto* bodyData = reinterpret_cast<JoltPhysics::BodyData*>(inBodyUserData);
-        AZ_Printf("JoltBodyActivationListener", "Body %s was deactivated", bodyData->GetEntityId().ToString().c_str())
+        // auto* bodyData = reinterpret_cast<JoltPhysics::BodyData*>(inBodyUserData);
+        // AZ_Printf("JoltBodyActivationListener", "Body %s was deactivated", bodyData->GetEntityId().ToString().c_str())
     }
 }

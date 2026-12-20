@@ -153,7 +153,7 @@ namespace JoltPhysics
                 AzFramework::DebugDisplayRequests& debugDisplay, const Physics::ColliderConfiguration& colliderConfig, AZ::u32 geomIndex,
                 const AZ::Vector3& meshScale = AZ::Vector3::CreateOne()) const;
 
-            void BuildTriangleMesh(JPH::Shape* meshData, AZ::u32 geomIndex) const;
+            void BuildTriangleMesh(JPH::Shape* shape, AZ::u32 geomIndex) const;
             
             void BuildConvexMesh(JPH::Shape* meshData, AZ::u32 geomIndex) const;
 

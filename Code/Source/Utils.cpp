@@ -41,6 +41,7 @@
 #include <Utils.h>
 
 #include "Jolt/Core/StreamWrapper.h"
+#include "Jolt/Physics/Collision/Shape/ScaledShape.h"
 
 namespace JoltPhysics
 {
@@ -286,7 +287,7 @@ namespace JoltPhysics
                         return nullptr;
                     }
 
-                    JPH::Ref<JPH::SphereShape> newSphere = new JPH::SphereShape(
+                    JPH::Ref newSphere = new JPH::SphereShape(
                         sphereConfig.m_radius * shapeConfiguration.m_scale.GetMaxElement(), joltMaterials.front());
                     newSphere->SetDensity(joltMaterials.front()->GetDensity());
                     newShape = newSphere;
@@ -302,7 +303,7 @@ namespace JoltPhysics
                         return nullptr;
                     }
 
-                    JPH::Ref<JPH::BoxShape> newBox = new JPH::BoxShape(
+                    JPH::Ref newBox = new JPH::BoxShape(
                         JoltMathConvert(boxConfig.m_dimensions * 0.5f * shapeConfiguration.m_scale),
                         JPH::cDefaultConvexRadius,
                         joltMaterials.front());
@@ -335,7 +336,7 @@ namespace JoltPhysics
                         halfHeight = std::numeric_limits<float>::epsilon();
                     }
 
-                    JPH::Ref<JPH::CapsuleShape> newCapsule = new JPH::CapsuleShape(
+                    JPH::Ref newCapsule = new JPH::CapsuleShape(
                         halfHeight, radius, joltMaterials.front());
                     newCapsule->SetDensity(joltMaterials.front()->GetDensity());
                     newShape = newCapsule;
@@ -366,7 +367,7 @@ namespace JoltPhysics
                         halfHeight = std::numeric_limits<float>::epsilon();
                     }
 
-                    JPH::Ref<JPH::CylinderShape> newCylinder = new JPH::CylinderShape(
+                    JPH::Ref newCylinder = new JPH::CylinderShape(
                         halfHeight, radius, JPH::cDefaultConvexRadius, joltMaterials.front());
                     newCylinder->SetDensity(joltMaterials.front()->GetDensity());
                     newShape = newCylinder;
@@ -410,8 +411,10 @@ namespace JoltPhysics
                             break;
                         }
                         
-                        newShape = result.Get();
-                        cookedMeshShapeConfig.SetCachedNativeMesh(newShape);
+                        auto& restoredShape = result.Get(); // TODO: maybe this type needs to be known (i.e. Mesh or ConvexHull)
+                        cookedMeshShapeConfig.SetCachedNativeMesh(restoredShape);
+                        
+                        newShape = new JPH::ScaledShape(restoredShape, JoltMathConvert(cookedMeshShapeConfig.m_scale));
                     }
                     break;
                 }
@@ -425,13 +428,14 @@ namespace JoltPhysics
             case Physics::ShapeType::Heightfield:
                 {
                     // TODO: this will need to be refactored for the outShape
-                    // const auto& constHeightfieldConfig = dynamic_cast<const Physics::HeightfieldShapeConfiguration&>(shapeConfiguration);
-                    //
+                    const auto& constHeightfieldConfig = dynamic_cast<const Physics::HeightfieldShapeConfiguration&>(shapeConfiguration);
+                    
                     // // We are deliberately removing the const off of the ShapeConfiguration here because we're going to change the cached
                     // // native heightfield pointer that gets stored in the configuration.
-                    // auto& heightfieldConfig = const_cast<Physics::HeightfieldShapeConfiguration&>(constHeightfieldConfig);
-                    //
-                    // CreateJoltShapeResultFromHeightField(heightfieldConfig, outShape, inMaterials);
+                    auto& heightfieldConfig = const_cast<Physics::HeightfieldShapeConfiguration&>(constHeightfieldConfig);
+                    AZ_UNUSED(heightfieldConfig)
+                    
+                    // JPH::HeightFieldShapeSettings heightField = JPH::HeightFieldShapeSettings();
 
                     break;
                 }
@@ -446,12 +450,12 @@ namespace JoltPhysics
                 return nullptr;
             }
 
-            JPH::Ref<JPH::RotatedTranslatedShapeSettings> offsetShapeSettings = new JPH::RotatedTranslatedShapeSettings(
+            JPH::RotatedTranslatedShapeSettings offsetShapeSettings(
                 JoltMathConvert(colliderConfiguration.m_position),
-                JoltMathConvert(colliderConfiguration.m_rotation),
+                JoltMathConvert(colliderConfiguration.m_rotation).Normalized(),
                 newShape);
-
-            return offsetShapeSettings->Create().Get();
+            
+            return offsetShapeSettings.Create().Get();
         }
 
         AZStd::vector<float> ConvertHeightfieldSamples(const Physics::HeightfieldShapeConfiguration& heightfield,

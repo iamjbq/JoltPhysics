@@ -288,15 +288,16 @@ namespace JoltPhysics
             return;
         }
         
-        JPH::Ref<JPH::StaticCompoundShapeSettings> settings = new JPH::StaticCompoundShapeSettings;
+        JPH::StaticCompoundShapeSettings settings;
         
         for (auto& shape : m_shapes)
         {
             auto* offsetShape = static_cast<JPH::RotatedTranslatedShape*>(shape->GetNativePointer());
-            settings->AddShape(offsetShape->GetPosition(), offsetShape->GetRotation(), offsetShape->GetInnerShape());
+            offsetShape->AddRef();
+            settings.AddShape(offsetShape->GetPosition(), offsetShape->GetRotation().Normalized(), offsetShape->GetInnerShape());
         }
         
-        auto result = settings->Create();
+        auto result = settings.Create();
         
         if (result.HasError())
         {
@@ -304,7 +305,7 @@ namespace JoltPhysics
             return;
         }
         
-        JPH::Ref<JPH::StaticCompoundShape> compoundShape = static_cast<JPH::StaticCompoundShape*>(result.Get().GetPtr());
+        JPH::Ref<JPH::Shape> compoundShape = result.Get();
         m_compoundShape = AZStd::make_shared<JoltPhysics::Shape>(compoundShape);
         m_compoundShape->SetInternalPhysicsSystem(m_owningSystem);
         m_compoundShape->AttachedToActor(m_joltRigidBody);

@@ -20,6 +20,8 @@
 #include "Jolt/Geometry/ConvexHullBuilder.h"
 #include "Jolt/Physics/Collision/Shape/ConvexHullShape.h"
 #include "Jolt/Physics/Collision/Shape/MeshShape.h"
+#include "Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h"
+#include "Jolt/Physics/Collision/Shape/ScaledShape.h"
 
 namespace JoltPhysics
 {
@@ -246,7 +248,6 @@ namespace JoltPhysics
             {
             case Physics::ShapeType::Sphere:
             {
-                // TODO: not sure we need to build a box around the sphere here
                 const auto& sphereConfig = static_cast<const Physics::SphereShapeConfiguration&>(shapeConfig);
                 AZ::Vector3 boxMax = AZ::Vector3(sphereConfig.m_scale * sphereConfig.m_radius);
                 AZ::Aabb aabb = AZ::Aabb::CreateFromMinMax(-boxMax, boxMax);
@@ -274,31 +275,29 @@ namespace JoltPhysics
             case Physics::ShapeType::Cylinder:
                 {
                     // const auto& cylinderConfig = static_cast<const JoltPhysics::CylinderShapeConfiguration&>(shapeConfig);
-                    // TODO: unscaled cylinder only
                 }
                 break;
             case Physics::ShapeType::CookedMesh:
             {
                 const auto& cookedMeshConfig = static_cast<const Physics::CookedMeshShapeConfiguration&>(shapeConfig);
-                const JPH::Shape* constShape = static_cast<const JPH::Shape*>(cookedMeshConfig.GetCachedNativeMesh());
+                const JPH::RotatedTranslatedShape* constShape = static_cast<const JPH::RotatedTranslatedShape*>(cookedMeshConfig.GetCachedNativeMesh());
                 
                 // Specifically removing the const from the meshData pointer because the physx APIs expect this pointer to be non-const.
-                JPH::Shape* shape = const_cast<JPH::Shape*>(constShape);
+                JPH::RotatedTranslatedShape* shape = const_cast<JPH::RotatedTranslatedShape*>(constShape);
                 
-                if (shape)
+                if (shape) // TODO: shape is null
                 {
-                    if (shape->GetSubType() == JPH::EShapeSubType::Mesh)
-                    {
-                        BuildTriangleMesh(shape, geomIndex);
-                    }
-                    else
-                    {
-                        BuildConvexMesh(shape, geomIndex);
-                    }
+                    BuildTriangleMesh(shape, geomIndex); // TODO: make all shapes use GetTriangles for debugdraw
+                    
+                    // if (static_cast<JPH::ScaledShape*>(shape->GetInnerShape()) ->GetSubType() == JPH::EShapeSubType::Mesh)
+                    // {
+                    //     BuildTriangleMesh(shape, geomIndex);
+                    // }
+                    // else
+                    // {
+                    //     BuildConvexMesh(shape, geomIndex);
+                    // }
                 }
-                AZ_Error("Jolt", false,
-                    "DebugDraw::Collider::BuildMeshes: Cannot currently pass CookedMesh configuration since it is not implemented. "
-                    "Entity %s, ID: %llu", GetEntityName().c_str(), m_entityId);
                 break;
             }
             case Physics::ShapeType::PhysicsAsset:
@@ -309,7 +308,6 @@ namespace JoltPhysics
                     "Entity %s, ID: %llu", GetEntityName().c_str(), m_entityId);
                 break;
             }
-
             default:
             {
                 AZ_Error("Jolt", false, "DebugDraw::Collider::BuildMeshes: Unsupported ShapeType %d. Entity %s, ID: %llu",
@@ -325,7 +323,7 @@ namespace JoltPhysics
             }
         }
 
-        void Collider::BuildTriangleMesh(JPH::Shape* meshData, AZ::u32 geomIndex) const
+        void Collider::BuildTriangleMesh(JPH::Shape* shape, AZ::u32 geomIndex) const
         {
             GeometryData& geom = m_geometry[geomIndex];
         
@@ -334,9 +332,9 @@ namespace JoltPhysics
             AZStd::vector<AZ::Vector3>& points = geom.m_points;
             AZStd::vector<AZ::u32>& indices = geom.m_indices;
         
-            auto* mesh = reinterpret_cast<JPH::MeshShape*>(meshData);
+            // auto* mesh = reinterpret_cast<JPH::MeshShape*>(meshData);
             
-            // JPH::uint maxTriangles = mesh->GetStats().mNumTriangles;
+            // [[maybe_unused]] JPH::uint numTriangles = mesh->GetStats().mNumTriangles;
             JPH::Float3 vertices[MaxTrianglesRange * 3];
             const JPH::PhysicsMaterial* materials[MaxTrianglesRange];
             
@@ -347,11 +345,12 @@ namespace JoltPhysics
             
             // Start iterating triangles
             JPH::Shape::GetTrianglesContext ctx;
-            mesh->GetTrianglesStart(ctx, mesh->GetLocalBounds(), mesh->GetCenterOfMass(), JPH::Quat::sIdentity(), JPH::Vec3::sOne());
+            // shape->CollectTransformedShapes() //TODO: how does this work?
+            shape->GetTrianglesStart(ctx, JPH::AABox::sBiggest(), JPH::Vec3::sZero(), JPH::Quat::sIdentity(), JPH::Vec3::sReplicate(1.0f)); 
             while (true)
             {
                 // Fetch next triangles
-                int triangleCount = mesh->GetTrianglesNext(ctx, MaxTrianglesRange, vertices, materials);
+                int triangleCount = shape->GetTrianglesNext(ctx, MaxTrianglesRange, vertices, materials);
                 if (triangleCount == 0)
                     break;
                 
@@ -591,8 +590,8 @@ namespace JoltPhysics
                 return;
             }
 
-            if (meshConfig.GetCachedNativeMesh())
-            {
+            if (meshConfig.GetCachedNativeMesh()) // TODO: shape ptr is NULL
+            {   
                 debugDisplay.PushMatrix(GetColliderLocalTransform(colliderConfig));
 
                 if (meshConfig.GetMeshType() == Physics::CookedMeshShapeConfiguration::MeshType::TriangleMesh)

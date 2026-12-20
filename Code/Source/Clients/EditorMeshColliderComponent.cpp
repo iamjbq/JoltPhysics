@@ -488,60 +488,60 @@ namespace JoltPhysics
     void EditorMeshColliderComponent::UpdateCollider()
     {
         UpdateShapeConfiguration();
-        // CreateStaticEditorCollider();
+        CreateStaticEditorCollider();
         Physics::ColliderComponentEventBus::Event(GetEntityId(), &Physics::ColliderComponentEvents::OnColliderChanged);
     }
 
-    // void EditorMeshColliderComponent::CreateStaticEditorCollider()
-    // {
-    //     m_cachedAabbDirty = true;
-    //
-    //     if (!GetEntity()->FindComponent<EditorStaticRigidBodyComponent>())
-    //     {
-    //         m_colliderDebugDraw.ClearCachedGeometry();
-    //         return;
-    //     }
-    //
-    //     if (m_proxyShapeConfiguration.m_physicsAsset.m_pxAsset.GetStatus() != AZ::Data::AssetData::AssetStatus::Ready)
-    //     {
-    //         // Mesh asset has not been loaded, wait for OnAssetReady to be invoked.
-    //         // We specifically check Ready state here rather than ReadyPreNotify to ensure OnAssetReady has been invoked
-    //         if (m_sceneInterface && m_editorBodyHandle != AzPhysics::InvalidSimulatedBodyHandle)
-    //         {
-    //             m_sceneInterface->RemoveSimulatedBody(m_editorSceneHandle, m_editorBodyHandle);
-    //         }
-    //         return;
-    //     }
-    //
-    //     AZ::Transform colliderTransform = GetWorldTM();
-    //     colliderTransform.ExtractUniformScale();
-    //     AzPhysics::StaticRigidBodyConfiguration configuration;
-    //     configuration.m_orientation = colliderTransform.GetRotation();
-    //     configuration.m_position = colliderTransform.GetTranslation();
-    //     configuration.m_entityId = GetEntityId();
-    //     configuration.m_debugName = GetEntity()->GetName();
-    //
-    //     AZStd::vector<AZStd::shared_ptr<Physics::Shape>> shapes;
-    //     Utils::CreateShapesFromAsset(
-    //         m_proxyShapeConfiguration.m_physicsAsset.m_configuration,
-    //         m_configuration, m_hasNonUniformScale, m_proxyShapeConfiguration.m_subdivisionLevel, shapes);
-    //     configuration.m_colliderAndShapeData = shapes;
-    //
-    //     if (m_sceneInterface)
-    //     {
-    //         //remove the previous body if any
-    //         if (m_editorBodyHandle != AzPhysics::InvalidSimulatedBodyHandle)
-    //         {
-    //             m_sceneInterface->RemoveSimulatedBody(m_editorSceneHandle, m_editorBodyHandle);
-    //         }
-    //         
-    //         m_editorBodyHandle = m_sceneInterface->AddSimulatedBody(m_editorSceneHandle, &configuration);
-    //     }
-    //
-    //     m_colliderDebugDraw.ClearCachedGeometry();
-    //
-    //     AzPhysics::SimulatedBodyComponentRequestsBus::Handler::BusConnect(GetEntityId());
-    // }
+    void EditorMeshColliderComponent::CreateStaticEditorCollider()
+    {
+        m_cachedAabbDirty = true;
+    
+        if (!GetEntity()->FindComponent<EditorStaticRigidBodyComponent>())
+        {
+            m_colliderDebugDraw.ClearCachedGeometry();
+            return;
+        }
+    
+        if (m_proxyShapeConfiguration.m_physicsAsset.m_pxAsset.GetStatus() != AZ::Data::AssetData::AssetStatus::Ready)
+        {
+            // Mesh asset has not been loaded, wait for OnAssetReady to be invoked.
+            // We specifically check Ready state here rather than ReadyPreNotify to ensure OnAssetReady has been invoked
+            if (m_sceneInterface && m_editorBodyHandle != AzPhysics::InvalidSimulatedBodyHandle)
+            {
+                m_sceneInterface->RemoveSimulatedBody(m_editorSceneHandle, m_editorBodyHandle);
+            }
+            return;
+        }
+    
+        AZ::Transform colliderTransform = GetWorldTM();
+        colliderTransform.ExtractUniformScale();
+        AzPhysics::StaticRigidBodyConfiguration configuration;
+        configuration.m_orientation = colliderTransform.GetRotation();
+        configuration.m_position = colliderTransform.GetTranslation();
+        configuration.m_entityId = GetEntityId();
+        configuration.m_debugName = GetEntity()->GetName();
+    
+        AZStd::vector<AZStd::shared_ptr<Physics::Shape>> shapes;
+        Utils::CreateShapesFromAsset(
+            m_proxyShapeConfiguration.m_physicsAsset.m_configuration,
+            m_configuration, m_hasNonUniformScale, m_proxyShapeConfiguration.m_subdivisionLevel, shapes);
+        configuration.m_colliderAndShapeData = shapes;
+    
+        if (m_sceneInterface)
+        {
+            //remove the previous body if any
+            if (m_editorBodyHandle != AzPhysics::InvalidSimulatedBodyHandle)
+            {
+                m_sceneInterface->RemoveSimulatedBody(m_editorSceneHandle, m_editorBodyHandle);
+            }
+            
+            m_editorBodyHandle = m_sceneInterface->AddSimulatedBody(m_editorSceneHandle, &configuration);
+        }
+    
+        m_colliderDebugDraw.ClearCachedGeometry();
+    
+        AzPhysics::SimulatedBodyComponentRequestsBus::Handler::BusConnect(GetEntityId());
+    }
 
     AZ::Data::Asset<Pipeline::MeshAsset> EditorMeshColliderComponent::GetMeshAsset() const
     {
