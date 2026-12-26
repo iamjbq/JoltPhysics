@@ -22,7 +22,7 @@ endif()
 
 # JoltPhysics Release Version
 set(JOLTPHYSICS_GIT_REPO "https://github.com/jrouwe/JoltPhysics")
-set(JOLTPHYSICS_GIT_TAG "v5.6.0")
+set(JOLTPHYSICS_GIT_TAG "v5.7.0")
 
 # Add JoltPhysics dependency
 include(FetchContent)
@@ -34,7 +34,7 @@ FetchContent_Declare(
 )
 
 # please always be really clear about what third parties your gem uses.
-message(STATUS "JoltPhysics Gem uses ${JOLTPHYSICS_GIT_REPO} commit e77f175 (License: MIT)")
+message(STATUS "JoltPhysics Gem uses ${JOLTPHYSICS_GIT_REPO} commit cf16769 (License: MIT)")
 
 # O3DE requires RTTI to be enabled for engine
 set(CPP_RTTI_ENABLED ON)
@@ -240,9 +240,8 @@ if(PAL_TRAIT_BUILD_HOST_TOOLS)
                 Source
         BUILD_DEPENDENCIES
             PUBLIC
-#                3rdParty::poly2tri
+                3rdParty::poly2tri
                 3rdParty::vhacd
-#                3rdParty::CoACD
                 AZ::AzCore
                 AZ::AzFramework
                 AZ::AzToolsFramework

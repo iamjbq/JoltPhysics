@@ -145,7 +145,7 @@ namespace JoltPhysics
         /// estimate the collision impulse to e.g. determine the volume of the impact sound to play (see: EstimateCollisionResponse).
         /// As per jrouwe, 4 iterations is more than sufficient for an accurate estimation of friction and impulses
         JPH::CollisionEstimationResult estimate;
-        JPH::EstimateCollisionResponse(inBody1, inBody2, inManifold, estimate, ioSettings.mCombinedFriction, ioSettings.mCombinedRestitution, 1.0f, 4);
+        JPH::EstimateCollisionResponse(inBody1, inBody2, inManifold, estimate, ioSettings, 1.0f, 10);
 
         // Extract contacts for collision event
         JPH::uint contactPointCount = AZStd::GetMax(inManifold.mRelativeContactPointsOn1.size(), inManifold.mRelativeContactPointsOn2.size()) ;
@@ -159,11 +159,7 @@ namespace JoltPhysics
 
             // Construct the impulse vector from constituents
             float contactImpulse = estimate.mContactImpulse[i];
-            float frictionImpulse1 = estimate.mFrictionImpulse1;
-            float frictionImpulse2 = estimate.mFrictionImpulse2;
-            const JPH::Vec3 impulseVector = contactImpulse * inManifold.mWorldSpaceNormal +
-                                            frictionImpulse1 * estimate.mTangent1 +
-                                            frictionImpulse2 * estimate.mTangent2;
+            const JPH::Vec3 impulseVector = contactImpulse * inManifold.mWorldSpaceNormal + estimate.mFrictionImpulse;
             
             AzPhysics::Contact& contact = collision.m_contacts[i];
             contact.m_position = JoltMathConvert(point1 + point2) * 0.5f;
@@ -200,13 +196,13 @@ namespace JoltPhysics
 
     void JoltBodyActivationListener::OnBodyActivated([[maybe_unused]] const JPH::BodyID& inBodyID, [[maybe_unused]] JPH::uint64 inBodyUserData)
     {
-        // auto* bodyData = reinterpret_cast<JoltPhysics::BodyData*>(inBodyUserData);
-        // AZ_Printf("JoltBodyActivationListener", "Body %s was activated", bodyData->GetEntityId().ToString().c_str())
+        auto* bodyData = reinterpret_cast<JoltPhysics::BodyData*>(inBodyUserData);
+        AZ_Printf("JoltBodyActivationListener", "Body %s was activated", bodyData->GetEntityId().ToString().c_str())
     }
 
     void JoltBodyActivationListener::OnBodyDeactivated([[maybe_unused]] const JPH::BodyID& inBodyID, [[maybe_unused]] JPH::uint64 inBodyUserData)
     {
-        // auto* bodyData = reinterpret_cast<JoltPhysics::BodyData*>(inBodyUserData);
-        // AZ_Printf("JoltBodyActivationListener", "Body %s was deactivated", bodyData->GetEntityId().ToString().c_str())
+        auto* bodyData = reinterpret_cast<JoltPhysics::BodyData*>(inBodyUserData);
+        AZ_Printf("JoltBodyActivationListener", "Body %s was deactivated", bodyData->GetEntityId().ToString().c_str())
     }
 }
