@@ -315,6 +315,7 @@ namespace JoltPhysics
     void EditorRigidBodyComponent::Activate()
     {
         // Hide the config properties which don't correspond with Jolt bodies
+        m_joltSpecificConfig.m_colliderConfig.SetPropertyVisibility(Physics::ColliderConfiguration::PropertyVisibility::CollisionLayer, false);
         m_joltSpecificConfig.m_colliderConfig.SetPropertyVisibility(Physics::ColliderConfiguration::PropertyVisibility::MaterialSelection, false);
         m_joltSpecificConfig.m_colliderConfig.SetPropertyVisibility(Physics::ColliderConfiguration::PropertyVisibility::Offset, false);
         m_joltSpecificConfig.m_colliderConfig.SetPropertyVisibility(Physics::ColliderConfiguration::PropertyVisibility::Tag, false);
@@ -570,19 +571,14 @@ namespace JoltPhysics
         {
             if (auto* joltBody = static_cast<JPH::Body*>(body->GetNativePointer()))
             {
-                constexpr auto newBPLayer = JPH::BroadPhaseLayer(static_cast<AZ::u8>(JoltBroadPhaseLayer::Dynamic));
-                
-                AzPhysics::CollisionGroup group;
-                Physics::CollisionRequestBus::BroadcastResult(group,
-                                                          &Physics::CollisionRequests::GetCollisionGroupById,
-                                                          m_joltSpecificConfig.m_colliderConfig.m_collisionGroupId);
-                const JPH::ObjectLayer newLayer = Utils::ConstructObjectLayer(m_joltSpecificConfig.m_colliderConfig.m_collisionLayer, group, newBPLayer);
-                
                 if (auto* sceneInterface = AZ::Interface<AzPhysics::SceneInterface>::Get())
                 {
                     auto* joltSystem = static_cast<JPH::PhysicsSystem*>(sceneInterface->GetScene(m_editorSceneHandle)->GetNativePointer());
-                    joltSystem->GetBodyInterface().SetObjectLayer(joltBody->GetID(), newLayer);
                     joltSystem->GetBodyInterface().SetIsSensor(joltBody->GetID(), m_joltSpecificConfig.m_colliderConfig.m_isTrigger);
+                    joltSystem->GetBodyInterface().SetObjectLayer(
+                        joltBody->GetID(),
+                        m_joltSpecificConfig.m_colliderConfig.m_isTrigger ? JoltObjectLayers::SENSOR : JoltObjectLayers::MOVING
+                        );
                 }
                 
                 const AZ::u8 solverVelocityIterations =
@@ -592,14 +588,14 @@ namespace JoltPhysics
 
                 joltBody->GetMotionProperties()->SetNumVelocityStepsOverride(solverVelocityIterations);
                 joltBody->GetMotionProperties()->SetNumPositionStepsOverride(solverPositionIterations);
-                // TODO: set mallowSleeping on MotionProperties
+                joltBody->SetAllowSleeping(m_joltSpecificConfig.m_canSleep);
             }
         }
     }
 
     void EditorRigidBodyComponent::OnColliderChanged()
     {
-        AZ_Printf("EditorRigidBodyComponent::OnColliderChanged", "Collider config was changed")
+        // AZ_Printf("EditorRigidBodyComponent::OnColliderChanged", "Collider config was changed")
         // Recreate the rigid body when collider changes
         SetShouldBeRecreated();
     }

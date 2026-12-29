@@ -24,6 +24,7 @@ namespace JPH
 {
     class TempAllocatorImpl;
     class JobSystemThreadPool;
+    class SimShapeFilter;
 }
 
 namespace JoltPhysics
@@ -89,6 +90,7 @@ namespace JoltPhysics
         BroadPhaseLayerInterfaceImpl& GetBroadPhaseLayerInterface();
         ObjectVsBroadPhaseLayerFilterImpl& GetObjectVsBroadPhaseLayerFilter();
         ObjectLayerPairFilterImpl& GetObjectLayerPairFilter();
+        JoltPerShapeFilter& GetPerShapeFilter();
 
     private:
         AZStd::vector<AZ::u64> m_collisionGroupMasks;
@@ -119,6 +121,7 @@ namespace JoltPhysics
         BroadPhaseLayerInterfaceImpl m_broadPhaseInterface;
         ObjectVsBroadPhaseLayerFilterImpl m_objectVsBroadPhaseLayerFilter;
         ObjectLayerPairFilterImpl m_objectLayerPairFilter;
+        JoltPerShapeFilter m_perShapeFilter;
 
         Debug::JoltDebug m_joltDebug;
         AZStd::unique_ptr<JoltSettingsRegistryManager> m_registryManager; //! Handles all settings registry interactions.

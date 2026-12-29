@@ -102,8 +102,8 @@ namespace JoltPhysics
         {
             serializeContext->Class<EditorPrimitiveShapeColliderComponent, EditorComponentBase>()
                 ->Version(1)
-                ->Field("ShapeConfiguration", &EditorPrimitiveShapeColliderComponent::m_proxyShapeConfiguration)
                 ->Field("ColliderConfiguration", &EditorPrimitiveShapeColliderComponent::m_configuration)
+                ->Field("ShapeConfiguration", &EditorPrimitiveShapeColliderComponent::m_proxyShapeConfiguration)
                 ->Field("DebugDrawSettings", &EditorPrimitiveShapeColliderComponent::m_colliderDebugDraw)
                 ->Field("ComponentMode", &EditorPrimitiveShapeColliderComponent::m_componentModeDelegate)
                 ->Field("HasNonUniformScale", &EditorPrimitiveShapeColliderComponent::m_hasNonUniformScale);
@@ -119,10 +119,10 @@ namespace JoltPhysics
                         ->Attribute(AZ::Edit::Attributes::AppearsInAddComponentMenu, AZ_CRC_CE("Game"))
                         ->Attribute(AZ::Edit::Attributes::HelpPageURL, "https://www.o3de.org/docs/user-guide/components/reference/physx/collider/")
                         ->Attribute(AZ::Edit::Attributes::AutoExpand, true)
-                    ->DataElement(AZ::Edit::UIHandlers::Default, &EditorPrimitiveShapeColliderComponent::m_proxyShapeConfiguration, "Shape Configuration", "Configuration of the shape.")
+                    ->DataElement(AZ::Edit::UIHandlers::Default, &EditorPrimitiveShapeColliderComponent::m_configuration, "Collider Configuration", "Configuration of the collider.")
                         ->Attribute(AZ::Edit::Attributes::Visibility, AZ::Edit::PropertyVisibility::ShowChildrenOnly)
                         ->Attribute(AZ::Edit::Attributes::ChangeNotify, &EditorPrimitiveShapeColliderComponent::OnConfigurationChanged)
-                    ->DataElement(AZ::Edit::UIHandlers::Default, &EditorPrimitiveShapeColliderComponent::m_configuration, "Collider Configuration", "Configuration of the collider.")
+                    ->DataElement(AZ::Edit::UIHandlers::Default, &EditorPrimitiveShapeColliderComponent::m_proxyShapeConfiguration, "Shape Configuration", "Configuration of the shape.")
                         ->Attribute(AZ::Edit::Attributes::Visibility, AZ::Edit::PropertyVisibility::ShowChildrenOnly)
                         ->Attribute(AZ::Edit::Attributes::ChangeNotify, &EditorPrimitiveShapeColliderComponent::OnConfigurationChanged)
                     ->DataElement(AZ::Edit::UIHandlers::Default, &EditorPrimitiveShapeColliderComponent::m_colliderDebugDraw,
@@ -272,7 +272,6 @@ namespace JoltPhysics
     void EditorPrimitiveShapeColliderComponent::Activate()
     {
         // Hide the config properties which don't correspond with Jolt collision shapes
-        m_configuration.SetPropertyVisibility(Physics::ColliderConfiguration::PropertyVisibility::CollisionLayer, false);
         m_configuration.SetPropertyVisibility(Physics::ColliderConfiguration::PropertyVisibility::IsTrigger, false);
         m_configuration.SetPropertyVisibility(Physics::ColliderConfiguration::PropertyVisibility::ContactOffset, false);
         

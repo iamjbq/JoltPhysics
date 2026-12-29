@@ -36,8 +36,6 @@ namespace JoltPhysics
         {
             for (auto shape : m_shapes)
             {
-                // We may need to mark on m_joltStaticBody that it is to be deleted
-                // TODO: Set body shape to EmptyShape again?
                 shape->DetachedFromActor();
             }
         }
@@ -46,6 +44,7 @@ namespace JoltPhysics
         // Invalidate user data so it sets m_joltStaticBody->userData to nullptr.
         // It's appropriate to do this as m_joltStaticBody is a shared pointer, and
         // technically it could survive m_actorUserData life's span.
+        m_owningSystem->GetBodyInterface().DestroyBody(m_joltStaticBody->GetID());
         m_bodyUserData.Invalidate();
     }
 
@@ -56,16 +55,13 @@ namespace JoltPhysics
             AZ_Warning("Jolt Static Rigid Body", false, "Trying to create Jolt static rigid actor when it's already created");
             return;
         }
-        // We can't crate a Body without a shape. This will be replaced in AddShape()
-        JPH::EmptyShapeSettings emptySettings;
-        JPH::Shape* emptyShape = emptySettings.Create().Get();
 
         JPH::BodyCreationSettings newBody;
-        newBody.SetShape(emptyShape);
+        newBody.SetShape(new JPH::EmptyShape());
         newBody.mPosition = JoltMathConvert(configuration.m_position);
         newBody.mRotation = JoltMathConvert(configuration.m_orientation);
-        newBody.mMotionType = JPH::EMotionType::Static,
-        newBody.mObjectLayer = 1 << 1; // Placeholder object layer until ApplyJoltConfiguration()
+        newBody.mMotionType = JPH::EMotionType::Static;
+        newBody.mObjectLayer = JoltObjectLayers::UNUSED; // Placeholder object layer until ApplyJoltConfiguration()
 
         m_joltStaticBody = m_owningSystem->GetBodyInterface().CreateBody(newBody);
         // m_owningSystem->GetBodyInterface().AddBody(m_joltStaticBody->GetID(), JPH::EActivation::DontActivate);
@@ -252,6 +248,8 @@ namespace JoltPhysics
                 JPH::EActivation::DontActivate
                 );
         }
+        
+        SetUserData(&m_compoundShape);
     }
     
     void StaticRigidBody::SetName(const AZStd::string& entityName)

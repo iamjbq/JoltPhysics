@@ -450,6 +450,14 @@ namespace JoltPhysics
                 return nullptr;
             }
 
+            
+            AzPhysics::CollisionGroup group;
+            Physics::CollisionRequestBus::BroadcastResult(group,
+                                                      &Physics::CollisionRequests::GetCollisionGroupById,
+                                                      colliderConfiguration.m_collisionGroupId);
+            
+            newShape->SetUserData(Utils::ConstructShapeFilterData(colliderConfiguration.m_collisionLayer, group));
+            
             JPH::RotatedTranslatedShapeSettings offsetShapeSettings(
                 JoltMathConvert(colliderConfiguration.m_position),
                 JoltMathConvert(colliderConfiguration.m_rotation).Normalized(),
@@ -526,25 +534,20 @@ namespace JoltPhysics
 
             return heightSamples;
         }
-
-        // Called in AddShape
-        AZ::u32 ConstructObjectLayer(const AzPhysics::CollisionLayer& assignedCollisionLayer,
-                                     const AzPhysics::CollisionGroup& assignedCollisionGroup,
-                                     const JPH::BroadPhaseLayer& broadPhaseLayer)
+        
+        AZ::u64 ConstructShapeFilterData(const AzPhysics::CollisionLayer& assignedCollisionLayer,
+                                     const AzPhysics::CollisionGroup& assignedCollisionGroup)
         {
             if (JoltSystem* system = GetJoltSystem())
             {
-                AZ::u32 newBPLayer = 1 << static_cast<const AZ::u8>(broadPhaseLayer);
-                AZ::u32 newCollisionLayer = assignedCollisionLayer.GetIndex() << 8;
+                AZ::u64 layerIndex = assignedCollisionLayer.GetIndex();
+                AZ::u32 groupIndex = system->GetCollisionGroupIndex(assignedCollisionGroup);
+                
+                AZ::u64 shiftedGroupIndex = groupIndex << 8;
 
-                AZ::u32 collisionGroupIndex = system->GetCollisionGroupIndex(assignedCollisionGroup);
-                AZ::u32 newCollisionGroup = collisionGroupIndex << 16;
-
-                // AZ_Printf("ConstructObjectLayer", "BPLayer %d, CLayer %d, CGrpIdx %d", newBPLayer, newCollisionLayer, newCollisionGroup)
-                return newCollisionGroup | newCollisionLayer | newBPLayer;
-                // returned in order of setting in ObjectLayer
+                return shiftedGroupIndex | layerIndex;
             }
-            AZ_Warning("Jolt Utils", false, "Failed to Get Jolt System for ObJectLayer")
+            AZ_Warning("ConstructShapeFilterData", false, "Failed to Get Jolt System for Shape filter data")
             return 0;
         }
 

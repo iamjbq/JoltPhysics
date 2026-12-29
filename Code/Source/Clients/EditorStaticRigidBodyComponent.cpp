@@ -71,6 +71,7 @@ namespace JoltPhysics
 
     void EditorStaticRigidBodyComponent::Activate()
     {
+        m_joltSpecificConfig.m_colliderConfig.SetPropertyVisibility(Physics::ColliderConfiguration::PropertyVisibility::CollisionLayer, false);
         m_joltSpecificConfig.m_colliderConfig.SetPropertyVisibility(Physics::ColliderConfiguration::PropertyVisibility::MaterialSelection, false);
         m_joltSpecificConfig.m_colliderConfig.SetPropertyVisibility(Physics::ColliderConfiguration::PropertyVisibility::Offset, false);
         m_joltSpecificConfig.m_colliderConfig.SetPropertyVisibility(Physics::ColliderConfiguration::PropertyVisibility::Tag, false);

@@ -81,12 +81,13 @@ namespace JoltPhysics
         if (auto newShape = Utils::CreateJoltShapeFromConfig(colliderConfiguration, configuration))
         {
             m_joltShape = JoltShapeUniquePtr(newShape, AZStd::bind(&Shape::ReleaseJoltShape, this, newShape));
-            m_joltShape->SetUserData(reinterpret_cast<AZ::u64>(this));
-
-            Physics::CollisionRequestBus::BroadcastResult(m_collisionGroup,
+            
+            AzPhysics::CollisionGroup collisionGroup;
+            Physics::CollisionRequestBus::BroadcastResult(collisionGroup,
                                                           &Physics::CollisionRequests::GetCollisionGroupById,
                                                           colliderConfiguration.m_collisionGroupId);
-
+            m_collisionGroup = collisionGroup;
+            
             m_tag = AZ::Crc32(colliderConfiguration.m_tag);
         }
         else
@@ -99,7 +100,7 @@ namespace JoltPhysics
     {
         m_joltShape = JoltShapeUniquePtr(nativeShape, AZStd::bind(&Shape::ReleaseJoltShape, this, nativeShape));
         m_joltShape->AddRef();
-        m_joltShape->SetUserData(reinterpret_cast<AZ::u64>(this));
+        m_joltShape->SetUserData(nativeShape->GetUserData());
     }
 
     Shape::~Shape()
@@ -119,10 +120,10 @@ namespace JoltPhysics
           , m_collisionLayer(AZStd::move(shape.m_collisionLayer))
           , m_collisionGroup(AZStd::move(shape.m_collisionGroup))
     {
-        if (m_joltShape)
-        {
-            m_joltShape->SetUserData(reinterpret_cast<AZ::u64>(this));
-        }
+        // if (m_joltShape)
+        // {
+        //     m_joltShape->SetUserData(shape.m_joltShape->GetUserData());
+        // }
     }
 
     Shape& Shape::operator=(Shape&& shape) noexcept
@@ -132,10 +133,10 @@ namespace JoltPhysics
         m_collisionLayer = AZStd::move(shape.m_collisionLayer);
         m_collisionGroup = AZStd::move(shape.m_collisionGroup);
 
-        if (m_joltShape)
-        {
-            m_joltShape->SetUserData(reinterpret_cast<AZ::u64>(this));
-        }
+        // if (m_joltShape)
+        // {
+        //     m_joltShape->SetUserData(reinterpret_cast<AZ::u64>(this));
+        // }
 
         return *this;
     }
@@ -177,8 +178,6 @@ namespace JoltPhysics
     void Shape::SetCollisionLayer(const AzPhysics::CollisionLayer& layer)
     {
         m_collisionLayer = layer;
-
-        AZ_Warning("Shape", false, "SetCollisionLayer currently not implemented on native shape")
     }
 
     AzPhysics::CollisionLayer Shape::GetCollisionLayer() const
@@ -189,8 +188,6 @@ namespace JoltPhysics
     void Shape::SetCollisionGroup(const AzPhysics::CollisionGroup& group)
     {
         m_collisionGroup = group;
-
-        AZ_Warning("JoltPhysics::Shape", false, "SetCollisionGroup currently not implemented on native shape")
     }
 
     AzPhysics::CollisionGroup Shape::GetCollisionGroup() const

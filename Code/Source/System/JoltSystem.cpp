@@ -567,6 +567,11 @@ namespace JoltPhysics
         return m_objectLayerPairFilter;
     }
 
+    JoltPerShapeFilter& JoltSystem::GetPerShapeFilter()
+    {
+        return m_perShapeFilter;
+    }
+
     JoltSystem* GetJoltSystem()
     {
         return azdynamic_cast<JoltSystem*>(AZ::Interface<AzPhysics::SystemInterface>::Get());

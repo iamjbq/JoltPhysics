@@ -26,6 +26,8 @@
 #include <JoltPhysics/MathConversions.h>
 #include <JoltPhysics/NativeTypeIdentifiers.h>
 
+#include "Jolt/Physics/Collision/Shape/MutableCompoundShape.h"
+
 
 namespace JoltPhysics
 {
@@ -117,8 +119,6 @@ namespace JoltPhysics
         {
             for (auto shape : m_shapes)
             {
-                // We may need to mark on m_joltBody that it is to be deleted
-                // TODO: Set body shape to EmptyShape again?
                 shape->DetachedFromActor();
             }
         }
@@ -127,6 +127,7 @@ namespace JoltPhysics
         // Invalidate user data so it sets m_joltRigidBody->userData to nullptr.
         // It's appropriate to do this as m_joltSRigidBody is a shared pointer, and
         // technically it could survive m_actorUserData life's span.
+        m_owningSystem->GetBodyInterface().DestroyBody(m_joltRigidBody->GetID());
         m_bodyUserData.Invalidate();
     }
 
@@ -147,10 +148,7 @@ namespace JoltPhysics
             AZ_Warning("Jolt Rigid Body", false, "Trying to create Jolt rigid actor when it's already created");
             return;
         }
-        // We can't crate a Body without a shape. This will be replaced in AddShape() if any are present on the entity
-        JPH::EmptyShapeSettings emptySettings;
-        JPH::Shape* emptyShape = emptySettings.Create().Get();
-
+        
         JPH::EMotionType motionType;
         if (configuration.m_kinematic)
         {
@@ -162,11 +160,11 @@ namespace JoltPhysics
         }
 
         JPH::BodyCreationSettings newBody;
-        newBody.SetShape(emptyShape);
+        newBody.SetShape(new JPH::EmptyShape());
         newBody.mPosition = JoltMathConvert(configuration.m_position);
         newBody.mRotation = JoltMathConvert(configuration.m_orientation);
         newBody.mMotionType = motionType;
-        newBody.mObjectLayer = 1 << 1; // Placeholder object layer until ApplyJoltConfiguration()
+        newBody.mObjectLayer = JoltObjectLayers::UNUSED; // Placeholder object layer until ApplyJoltConfiguration()
         newBody.mLinearVelocity = JoltMathConvert(configuration.m_initialLinearVelocity);
         newBody.mAngularVelocity = JoltMathConvert(configuration.m_initialAngularVelocity);
 
@@ -288,12 +286,15 @@ namespace JoltPhysics
             return;
         }
         
+        // TODO: if (m_optimizeCompoundShape == true){ do Static, otherwise do Mutable }
         JPH::StaticCompoundShapeSettings settings;
+        JPH::Ref runtimeShape = JPH::MutableCompoundShapeSettings().Create().Get();
         
         for (auto& shape : m_shapes)
         {
             auto* offsetShape = static_cast<JPH::RotatedTranslatedShape*>(shape->GetNativePointer());
             offsetShape->AddRef();
+            // TODO: use actual collider config here and don't rely on rotated and translated shape
             settings.AddShape(offsetShape->GetPosition(), offsetShape->GetRotation().Normalized(), offsetShape->GetInnerShape());
         }
         
@@ -318,6 +319,8 @@ namespace JoltPhysics
                 JPH::EActivation::DontActivate
             );
         }
+        
+        SetUserData(&m_compoundShape);
         
         m_isReady = true; // TODO: remove if we can use m_simulating instead
     }

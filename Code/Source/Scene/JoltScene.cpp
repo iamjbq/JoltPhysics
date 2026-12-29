@@ -20,6 +20,7 @@
 #include <AzCore/Task/TaskGraph.h>
 #include <AzFramework/Physics/Character.h>
 #include <AzFramework/Physics/Collision/CollisionEvents.h>
+#include <AzFramework/Physics/CollisionBus.h>
 #include <AzFramework/Physics/Configuration/RigidBodyConfiguration.h>
 #include <AzFramework/Physics/Configuration/StaticRigidBodyConfiguration.h>
 #include <AzFramework/Physics/Material/PhysicsMaterialManager.h>
@@ -30,6 +31,7 @@
 #include <Jolt/Core/TempAllocator.h>
 #include <Jolt/Physics/PhysicsSettings.h>
 #include <Jolt/Physics/PhysicsSystem.h>
+#include <Jolt/Physics/Collision/SimShapeFilter.h>
 #include <Jolt/Core/JobSystemThreadPool.h>
 
 namespace JoltPhysics
@@ -45,10 +47,12 @@ namespace JoltPhysics
     {
         bool AddShape(AZStd::variant<AzPhysics::RigidBody*, AzPhysics::StaticRigidBody*> simulatedBody, const AzPhysics::ShapeVariantData& shapeData)
         {
+            // Edit shape addition
             if (const auto* shapeColliderPair = AZStd::get_if<AzPhysics::ShapeColliderPair>(&shapeData))
             {
                 bool shapeAdded = false;
                 auto shapePtr = AZStd::make_shared<Shape>(*(shapeColliderPair->first), *(shapeColliderPair->second));
+                
                 AZStd::visit([shapePtr, &shapeAdded](auto&& body)
                     {
                         if (shapePtr->GetNativePointer())
@@ -65,6 +69,7 @@ namespace JoltPhysics
                 for (const auto& shapeColliderConfigs : *shapeColliderPairList)
                 {
                     auto shapePtr = AZStd::make_shared<Shape>(*(shapeColliderConfigs.first), *(shapeColliderConfigs.second));
+                    
                     AZStd::visit([shapePtr, &shapeAdded](auto&& body)
                     {
                         if (shapePtr->GetNativePointer())
@@ -76,6 +81,7 @@ namespace JoltPhysics
                 }
                 return shapeAdded;
             }
+            // Runtime Shape Addition
             if (const auto* shape = AZStd::get_if<AZStd::shared_ptr<Physics::Shape>>(&shapeData))
             {
                 auto shapePtr = *shape;
@@ -205,6 +211,7 @@ namespace JoltPhysics
 
         if (m_physicsSystem)
         {
+            m_physicsSystem->SetSimShapeFilter(nullptr);
             m_physicsSystem = nullptr;
         }
     }
@@ -791,6 +798,7 @@ namespace JoltPhysics
             m_physicsSystem->SetContactListener(&m_contactListener);
             m_physicsSystem->SetBodyActivationListener(&m_activationListener);
             m_physicsSystem->SetGravity(JoltMathConvert(m_gravity));
+            m_physicsSystem->SetSimShapeFilter(&system->GetPerShapeFilter());
 
             m_bodyInterface = &m_physicsSystem->GetBodyInterface();
 

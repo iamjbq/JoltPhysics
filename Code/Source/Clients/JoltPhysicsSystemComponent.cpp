@@ -5,6 +5,7 @@
 #include <AzCore/Serialization/SerializeContext.h>
 #include <AzCore/std/smart_ptr/make_shared.h>
 #include <AzFramework/Physics/Material/PhysicsMaterialAsset.h>
+#include <AzFramework/Physics/CollisionBus.h>
 
 #include <Material/JoltMaterialManager.h>
 #include <System/JoltSystem.h>
@@ -175,7 +176,6 @@ namespace JoltPhysics
         const Physics::ColliderConfiguration& colliderConfiguration, const Physics::ShapeConfiguration& configuration)
     {
         auto shapePtr = AZStd::make_shared<JoltPhysics::Shape>(colliderConfiguration, configuration);
-
         if (shapePtr->GetNativePointer())
         {
             return shapePtr;
@@ -277,11 +277,15 @@ namespace JoltPhysics
         m_joltSystem->CreateCollisionGroup(groupName, group);
     }
 
-    bool JoltPhysicsSystemComponent::ShouldCollide([[maybe_unused]] const Physics::ColliderConfiguration& colliderConfigurationA,
-        [[maybe_unused]] const Physics::ColliderConfiguration& colliderConfigurationB)
+    bool JoltPhysicsSystemComponent::ShouldCollide(const Physics::ColliderConfiguration& colliderConfigurationA,
+        const Physics::ColliderConfiguration& colliderConfigurationB)
     {
-        AZ_Info("JoltPhysicsSystemComponent::ShouldCollide","Not implemented")
-        return false;
+        const AZ::u64 collisionLayerA = colliderConfigurationA.m_collisionLayer.GetMask();
+        const AZ::u64 collisionLayerB = colliderConfigurationB.m_collisionLayer.GetMask();
+        AZ::u64 collisionGroupA = GetCollisionGroupById(colliderConfigurationA.m_collisionGroupId).GetMask();
+        AZ::u64 collisionGroupB = GetCollisionGroupById(colliderConfigurationB.m_collisionGroupId).GetMask();
+        
+        return collisionGroupA & collisionLayerB && collisionGroupB & collisionLayerA;
     }
 
     void JoltPhysicsSystemComponent::OnTick(float deltaTime, [[maybe_unused]] AZ::ScriptTimePoint time)

@@ -101,11 +101,11 @@ namespace JoltPhysics
             const Physics::HeightfieldShapeConfiguration& heightfield,
             const size_t startCol, const size_t startRow,
             const size_t numColsToUpdate, const size_t numRowsToUpdate);
-
-        AZ::u32 ConstructObjectLayer(
+        
+        // Create user data to be set on a native Jolt shape for use in the per shape collision filter.
+        AZ::u64 ConstructShapeFilterData(
             const AzPhysics::CollisionLayer& assignedCollisionLayer,
-            const AzPhysics::CollisionGroup& assignedCollisionGroup,
-            const JPH::BroadPhaseLayer& broadPhaseLayer);
+            const AzPhysics::CollisionGroup& assignedCollisionGroup);
 
         //! Converts collider position and orientation offsets to a transform.
         AZ::Transform GetColliderLocalTransform(const AZ::Vector3& colliderRelativePosition

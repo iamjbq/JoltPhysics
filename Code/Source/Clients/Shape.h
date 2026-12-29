@@ -65,7 +65,7 @@ namespace JoltPhysics
         AZ_RTTI(Shape, "{92AC6CAF-4C88-4BFF-B2EF-D2C1F740918D}", Physics::Shape)
 
         Shape(const Physics::ColliderConfiguration& colliderConfiguration, const Physics::ShapeConfiguration& configuration);
-        explicit Shape(JPH::Shape* nativeShape);
+        explicit Shape(JPH::Shape* nativeShape); // TODO: Add collider configuration for layers and groups
         virtual ~Shape();
 
         Shape(Shape&& shape) noexcept ;

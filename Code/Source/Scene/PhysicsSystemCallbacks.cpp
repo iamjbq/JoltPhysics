@@ -122,9 +122,9 @@ namespace JoltPhysics
             AZ_Warning("Jolt", false, "Invalid body data set for objects Obj0:%p Obj1:%p", body1, body2)
         }
 
-        Physics::Shape* shape1 = Utils::GetUserData(inBody1.GetShape());
-        Physics::Shape* shape2 = Utils::GetUserData(inBody2.GetShape());
-
+        Physics::Shape* shape1 = static_cast<Physics::Shape*>(body1->GetUserData());
+        Physics::Shape* shape2 = static_cast<Physics::Shape*>(body2->GetUserData());
+        
         if (!shape1 || !shape2)
         {
             AZ_Warning("Jolt", false, "Invalid shape user data set for objects Obj0:%p Obj1:%p", shape1, shape2)
@@ -143,7 +143,7 @@ namespace JoltPhysics
         /// When contacts are added, the constraint solver has not run yet, so the collision impulse is unknown at that point.
         /// The velocities of inBody1 and inBody2 are the velocities before the contact has been resolved, so you can use this to
         /// estimate the collision impulse to e.g. determine the volume of the impact sound to play (see: EstimateCollisionResponse).
-        /// As per jrouwe, 4 iterations is more than sufficient for an accurate estimation of friction and impulses
+        /// jrouwe previously stated 4 iterations is more than sufficient for an accurate estimation of friction and impulses, though this may have changed.
         JPH::CollisionEstimationResult estimate;
         JPH::EstimateCollisionResponse(inBody1, inBody2, inManifold, estimate, ioSettings, 1.0f, 10);
 
