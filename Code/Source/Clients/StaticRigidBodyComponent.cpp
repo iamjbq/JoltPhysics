@@ -241,14 +241,6 @@ namespace JoltPhysics
         {
             if (auto* joltBody = static_cast<JPH::Body*>(body->GetNativePointer()))
             {
-                // constexpr auto newBPLayer = JPH::BroadPhaseLayer(static_cast<AZ::u8>(JoltPhysics::JoltBroadPhaseLayer::Static));
-                //
-                // AzPhysics::CollisionGroup group;
-                // Physics::CollisionRequestBus::BroadcastResult(group,
-                //                                           &Physics::CollisionRequests::GetCollisionGroupById,
-                //                                           m_joltSpecificConfiguration.m_colliderConfig.m_collisionGroupId);
-                // const JPH::ObjectLayer newLayer = Utils::ConstructObjectLayer(m_joltSpecificConfiguration.m_colliderConfig.m_collisionLayer, group, newBPLayer);
-                
                 if (auto* sceneInterface = AZ::Interface<AzPhysics::SceneInterface>::Get())
                 {
                     auto* joltSystem = static_cast<JPH::PhysicsSystem*>(sceneInterface->GetScene(m_attachedSceneHandle)->GetNativePointer());
